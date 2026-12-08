@@ -4,7 +4,9 @@ import 'package:firebase_database/firebase_database.dart';
 
 class AdException implements Exception {
   final String message;
+
   AdException(this.message);
+
   @override
   String toString() => message;
 }
@@ -14,15 +16,18 @@ class AdRepository {
   final FirebaseAuth _auth;
 
   AdRepository({FirebaseDatabase? db, FirebaseAuth? auth})
-      : _db = db ?? FirebaseDatabase.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _db = db ?? FirebaseDatabase.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   String get currentUid {
     final user = _auth.currentUser;
     if (user == null) throw AdException('User is not logged in.');
     return user.uid;
   }
-
+  Future<bool> isSeller() async {
+    final snap = await _db.ref('sellers/$currentUid').get();
+    return snap.exists;
+  }
   /// Loads an ad for editing. Only the owner may edit it.
   Future<AdFormData> fetchAdForEdit(String adId) async {
     final snap = await _db.ref('ads/$adId').get();
@@ -43,6 +48,9 @@ class AdRepository {
   Future<void> createAd({
     required AdFormData data,
     required List<String> imageUrls,
+    required String moderationStatus,
+    List<String> reviewFlags = const [],
+    // String status = 'approved',
     String? videoUrl,
     double? latitude,
     double? longitude,
@@ -50,6 +58,8 @@ class AdRepository {
     return _db.ref('ads').push().set({
       ..._adMap(data, imageUrls, videoUrl),
       'adminId': currentUid,
+      'moderationStatus': moderationStatus,
+      'reviewFlags': reviewFlags,
       'latitude': latitude,
       'longitude': longitude,
       'createdAt': DateTime.now().toIso8601String(),
@@ -71,10 +81,10 @@ class AdRepository {
   }
 
   Map<String, Object?> _adMap(
-      AdFormData d,
-      List<String> imageUrls,
-      String? videoUrl,
-      ) {
+    AdFormData d,
+    List<String> imageUrls,
+    String? videoUrl,
+  ) {
     final whatsapp = d.whatsapp.trim();
     return {
       'title': d.title.trim(),

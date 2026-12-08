@@ -13,7 +13,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
-import 'package:digitalads/data/models/ad_form_data.dart';
 import '../../../app/theme.dart';
 import 'bloc/ad_form/ad_form_bloc.dart';
 import 'bloc/ad_form/ad_form_event.dart';
